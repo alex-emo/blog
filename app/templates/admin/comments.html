@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% block page %}comments{% endblock %}
+{% block title %}评论{% endblock %}
+{% block heading %}评论{% endblock %}
+
+{% block content %}
+
+
+<div id="comments-list" class="comment-admin-list">
+  <p class="muted">加载中…</p>
+</div>
+
+<nav id="comments-pagination" class="pager" aria-label="分页"></nav>
+{% endblock %}

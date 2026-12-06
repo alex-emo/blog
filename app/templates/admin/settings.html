@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% block title %}站点设置{% endblock %}
+{% block heading %}站点设置{% endblock %}
+{% block page %}settings{% endblock %}
+
+{% block content %}
+<form id="settings-form" class="settings-form">
+  {% for group, items in groups %}
+  <section class="panel settings-group">
+    <h2 class="settings-group-title">{{ group }}</h2>
+    {% for f in items %}
+    <div class="field settings-field">
+      {% if f.kind == "bool" %}
+      <label class="check">
+        <input type="checkbox" name="{{ f.key }}" value="1" {% if f.value %}checked{% endif %}>
+        <span>{{ f.label }}</span>
+      </label>
+      {% else %}
+      <label for="set-{{ f.key }}">{{ f.label }}</label>
+      {% if f.kind == "textarea" %}
+      <textarea id="set-{{ f.key }}" name="{{ f.key }}" rows="3" maxlength="300">{{ f.value }}</textarea>
+      {% elif f.kind == "int" %}
+      <input id="set-{{ f.key }}" name="{{ f.key }}" type="number"
+             {% if f.minimum is not none %}min="{{ f.minimum }}"{% endif %}
+             {% if f.maximum is not none %}max="{{ f.maximum }}"{% endif %}
+             value="{{ f.value }}">
+      {% elif f.kind == "color" %}
+      <div class="color-row">
+        <input id="set-{{ f.key }}" name="{{ f.key }}" type="text" maxlength="7"
+               placeholder="#2f6fed" value="{{ f.value or '' }}">
+        <span class="color-swatch" id="swatch-{{ f.key }}"
+              style="background: {{ f.value or 'transparent' }}"></span>
+      </div>
+      {% elif f.kind == "email" %}
+      <input id="set-{{ f.key }}" name="{{ f.key }}" type="email" value="{{ f.value }}">
+      {% elif f.kind == "url" %}
+      <input id="set-{{ f.key }}" name="{{ f.key }}" type="url" value="{{ f.value }}">
+      {% else %}
+      <input id="set-{{ f.key }}" name="{{ f.key }}" type="text" value="{{ f.value }}">
+      {% endif %}
+      {% if f.help %}<p class="field-help">{{ f.help }}</p>{% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  <div class="editor-footer">
+    <span class="muted" id="settings-note">改完后保存即生效</span>
+    <button type="submit" class="btn-primary" id="settings-save">保存设置</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+[Unit]
+Description=备份博客数据库与媒体文件
+After=network.target
+
+[Service]
+Type=oneshot
+User=__APP_USER__
+Group=__APP_USER__
+WorkingDirectory=__APP_DIR__
+EnvironmentFile=__APP_DIR__/.env
+ExecStart=__APP_DIR__/venv/bin/python -m scripts.backup --keep 14
+ReadWritePaths=__APP_DIR__
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

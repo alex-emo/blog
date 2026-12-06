@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}后台{% endblock %} · {{ settings.site_name }}</title>
+  <link rel="icon" href="{{ asset_url('/static/favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset_url('/static/img/favicon-32.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_url('/static/img/apple-touch-icon.png') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/admin.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/pygments.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{% block page %}{% endblock %}">
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/admin">
+      <img src="{{ asset_url(settings.site_avatar) }}" alt="" width="26" height="26" style="border-radius:50%">
+      <span>{{ settings.site_name }}</span>
+    </a>
+    <nav class="admin-nav" aria-label="后台导航">
+      <a href="/admin" {% if nav == 'dashboard' %}aria-current="page"{% endif %}>仪表盘</a>
+      <a href="/admin/posts" {% if nav == 'posts' %}aria-current="page"{% endif %}>文章</a>
+      <a href="/admin/comments" {% if nav == 'comments' %}aria-current="page"{% endif %}>
+        评论<span class="nav-badge" id="pending-badge" hidden></span>
+      </a>
+      <a href="/admin/settings" {% if nav == 'settings' %}aria-current="page"{% endif %}>设置</a>
+    </nav>
+    <div class="admin-sidebar-footer">
+      <a href="/" target="_blank" rel="noopener">查看站点 ↗</a>
+      <button type="button" class="link-button" id="logout-btn">退出登录</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <h1>{% block heading %}{% endblock %}</h1>
+      <div class="admin-topbar-actions">{% block actions %}{% endblock %}</div>
+    </header>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="{{ asset_url('/static/js/api.js') }}" defer></script>
+<script src="{{ asset_url('/static/js/admin.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
