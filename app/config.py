@@ -34,17 +34,20 @@ class Settings:
 
     def __init__(self) -> None:
         # ---- 站点信息 ----
-        self.site_name: str = os.getenv("SITE_NAME", "我的博客")
+        self.site_name: str = os.getenv("SITE_NAME", "Alex 的博客")
         self.site_description: str = os.getenv(
             "SITE_DESCRIPTION", "记录技术、折腾与日常。"
         )
-        self.site_url: str = os.getenv("SITE_URL", "http://localhost:8000").rstrip("/")
-        self.site_author: str = os.getenv("SITE_AUTHOR", "站长")
-        self.site_signature: str = os.getenv("SITE_SIGNATURE", "记录技术与生活。")
+        self.site_url: str = os.getenv("SITE_URL", "https://blog.pum.org.cn").rstrip("/")
+        self.site_author: str = os.getenv("SITE_AUTHOR", "Alex")
+        self.site_signature: str = os.getenv(
+            "SITE_SIGNATURE", "我们必须相信西西弗斯是自由的。"
+        )
         self.site_avatar: str = os.getenv("SITE_AVATAR", "/static/img/avatar.png")
-        self.site_email: str = os.getenv("SITE_EMAIL", "")
-        self.site_x: str = os.getenv("SITE_X", "")  # X / Twitter 用户名
-        self.site_telegram: str = os.getenv("SITE_TELEGRAM", "")
+        self.site_email: str = os.getenv("SITE_EMAIL", "alex12141327@163.com")
+        self.site_x: str = os.getenv("SITE_X", "ParameciumAlex")  # X / Twitter 用户名
+        self.site_telegram: str = os.getenv("SITE_TELEGRAM", "praeity")
+        self.site_github: str = os.getenv("SITE_GITHUB", "")  # GitHub 用户名
         self.site_timezone: str = os.getenv("SITE_TIMEZONE", "Asia/Shanghai")
 
         # ---- 数据库 / 媒体 ----
