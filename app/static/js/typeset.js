@@ -301,21 +301,31 @@
 
     readStyle(block);
     setCtxFont(style.font, style.letterSpacing);
-    // 留 3% 余量：canvas 度量与真实排版有零点几像素的差，
-    // 多出来的空隙由 text-align-last: justify 吃掉，视觉上仍然是齐右的
-    var width = availableWidth(block) * 0.97;
-    if (!width) return;
+    var baseWidth = availableWidth(block);
+    if (!baseWidth) return;
     var tokens = collectTokens(block);
     if (!tokens.length) return;
 
-    var lines = breakLines(tokens, width);
-    if (!lines.length) return;
+    // canvas 度量与真实排版总有零点几像素的差。先按可用宽度断行，
+    // 再用 DOM 复查每行是否溢出；溢出就把宽度收一点重排，最多两轮。
+    var width = baseWidth;
+    for (var attempt = 0; attempt < 4; attempt += 1) {
+      var lines = breakLines(tokens, width);
+      if (!lines.length) return;
+      var fragment = document.createDocumentFragment();
+      lines.forEach(function (lineTokens, index) {
+        fragment.appendChild(makeLine(lineTokens, index === lines.length - 1));
+      });
+      block.replaceChildren(fragment);
 
-    var fragment = document.createDocumentFragment();
-    lines.forEach(function (lineTokens, index) {
-      fragment.appendChild(makeLine(lineTokens, index === lines.length - 1));
-    });
-    block.replaceChildren(fragment);
+      var overflow = 0;
+      Array.prototype.forEach.call(block.children, function (lineEl) {
+        var delta = lineEl.scrollWidth - lineEl.clientWidth;
+        if (delta > overflow) overflow = delta;
+      });
+      if (overflow <= 1) return;
+      width = Math.max(80, width - overflow - 2);
+    }
   }
 
   function eligible(block) {
@@ -340,9 +350,34 @@
   }
 
   var timer = 0;
+  // 尺寸变化时先把段落还原成浏览器自然折行（不会出现半截行），
+  // 等拖拽停下来再用新宽度重新排，这样拖动过程中看到的始终是完整文本。
+  var revertPending = false;
+
+  function restoreAll() {
+    originals.forEach(function (saved, block) {
+      if (!block.isConnected) {
+        originals.delete(block);
+        return;
+      }
+      block.replaceChildren.apply(block, saved.map(function (n) { return n.cloneNode(true); }));
+    });
+  }
+
+  function onResize() {
+    if (!revertPending) {
+      revertPending = true;
+      requestAnimationFrame(function () {
+        revertPending = false;
+        restoreAll();
+      });
+    }
+    schedule();
+  }
+
   function schedule() {
     clearTimeout(timer);
-    timer = setTimeout(run, 150);
+    timer = setTimeout(run, 80);
   }
 
   function start() {
@@ -361,7 +396,7 @@
     });
   }
   start();
-  window.addEventListener("resize", schedule);
+  window.addEventListener("resize", onResize);
   window.addEventListener("load", schedule);
   if (window.ResizeObserver) new ResizeObserver(schedule).observe(prose);
 })();
