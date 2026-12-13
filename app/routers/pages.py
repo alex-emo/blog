@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app import markdown_render, schemas
+from app import fonts, markdown_render, schemas
 from app.config import settings
 from app.database import get_db
 from app.models import Post, PostStatus, Tag
@@ -165,12 +165,14 @@ def post_detail(request: Request, slug: str, db: Session = Depends(get_db)):
 
     prev_post, next_post = post_service.neighbors(db, post)
     title_html = markdown_render.render_inline(post.title)
+    page_fonts = fonts.page_fonts(f"{post.title} {post.summary} {post.content_md}")
     return render(
         request,
         "post.html",
         post=post,
         title_html=title_html,
         title_plain=markdown_render.strip_inline(post.title),
+        page_fonts=page_fonts,
         toc=post.content_toc,
         has_math=markdown_render.has_math(post.content_html)
         or markdown_render.has_math(title_html),

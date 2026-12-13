@@ -15,6 +15,24 @@
 {% block twitter_image %}{% if post.cover_image %}<meta name="twitter:image" content="{{ settings.site_url }}{{ post.cover_image }}">{% else %}{{ super() }}{% endif %}{% endblock %}
 
 {% block head %}
+{% if page_fonts %}
+<style>
+  @font-face {
+    font-family: "Blog Serif";
+    src: url("{{ page_fonts.regular }}") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    font-synthesis: none;
+  }
+  @font-face {
+    font-family: "Blog Serif";
+    src: url("{{ page_fonts.bold }}") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    font-synthesis: none;
+  }
+</style>
+{% endif %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -95,5 +113,6 @@
 
 {% block scripts %}
 <script src="{{ asset_url('/static/js/comments.js') }}" defer></script>
+<script src="{{ asset_url('/static/js/typeset.js') }}" defer></script>
 
 {% endblock %}

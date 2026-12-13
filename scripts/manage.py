@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy import select  # noqa: E402
 
 from app import models  # noqa: E402
+from app import fonts
 from app.database import SessionLocal, engine  # noqa: E402
 from app.markdown_render import pygments_css, render_with_toc  # noqa: E402
 from app.migrations.runner import upgrade_all  # noqa: E402
@@ -58,6 +59,7 @@ def cmd_rerender(_args: argparse.Namespace) -> None:
             html, toc = render_with_toc(post.content_md)
             post.content_html = html
             post.content_toc = toc
+            fonts.warm(f"{post.title} {post.summary} {post.content_md}")
         db.commit()
         total = db.execute(select(func.count(Post.id))).scalar_one()
     print(f"已重新渲染 {total} 篇文章")

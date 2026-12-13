@@ -25,7 +25,7 @@
   --wrap-post: 1320px;
   --header-h: 4rem;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
-  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --font-serif: "Blog Serif", "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
@@ -66,6 +66,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
+  font-synthesis: none;
   font-size: 16px;
   line-height: 1.75;
   text-rendering: optimizeLegibility;
@@ -508,3 +509,61 @@ html[data-theme-mode="dark"] .theme-toggle .icon-dark { display: block; }
 }
 
 
+/* 花瓣飘落画布（仅纪念文章） */
+.petals-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: .85;
+}
+
+
+/* ============================================================ 11.10–11.25：跨性别旗帜配色 */
+body.pride-window {
+  background-image: linear-gradient(180deg,
+    rgba(91, 206, 250, .34) 0%,
+    rgba(245, 169, 184, .32) 20%,
+    rgba(255, 255, 255, .55) 40%,
+    rgba(255, 255, 255, .55) 60%,
+    rgba(245, 169, 184, .32) 80%,
+    rgba(91, 206, 250, .34) 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+/* 与旗帜同构：蓝 / 粉 / 白 / 粉 / 蓝 五条 */
+html[data-theme="dark"] body.pride-window {
+  background-image: linear-gradient(180deg,
+    rgba(91, 206, 250, .24) 0%,
+    rgba(245, 169, 184, .22) 20%,
+    rgba(255, 255, 255, .10) 40%,
+    rgba(255, 255, 255, .10) 60%,
+    rgba(245, 169, 184, .22) 80%,
+    rgba(91, 206, 250, .24) 100%);
+}
+
+
+/* ---------- 中文排印（typeset.js） ---------- */
+.ts-line {
+  display: block;
+  /* 不做浏览器内部的二次折行：宽度由 JS 精确控制 */
+  white-space: nowrap;
+  text-align-last: justify;
+}
+.ts-line--last { text-align-last: start; }
+
+/* 中西文之间的 1/4 字间隙 */
+.ts-gap {
+  display: inline-block;
+  width: .25em;
+}
+
+/* 无 JS 时的近似：整段两端对齐 */
+.typeset .prose p,
+.typeset .prose li,
+.typeset .prose blockquote p {
+  text-align: justify;
+  text-justify: inter-ideograph;
+}

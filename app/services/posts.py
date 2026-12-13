@@ -8,6 +8,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
+from app import fonts
 from app.markdown_render import render_inline, render_with_toc
 from app.models import Comment, Post, PostStatus, Tag
 from app.utils.text import excerpt, slugify, unique_slug
@@ -90,6 +91,8 @@ def _apply_content(post: Post, content_md: str) -> None:
     post.content_toc = toc
     if not (post.summary or "").strip():
         post.summary = excerpt(content_md)
+    # 提前切好字体子集，避免首次访问等待
+    fonts.warm(f"{post.title} {post.summary} {content_md}")
 
 
 def create_post(db: Session, payload: schemas.PostCreate) -> Post:

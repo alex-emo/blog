@@ -133,3 +133,9 @@ venv/bin/python -m scripts.smoke_test   # 对运行中的实例做冒烟
 ## License
 
 GPL-3.0，见 [LICENSE](LICENSE)。
+
+## 排版特性
+
+- **中文字体**：阅读页从 Noto Serif CJK 现场生成只含本文用字的 woff2 子集（约 150KB/字重），与系统字体无关；服务器需装 `fonts-noto-cjk`（`deploy/install-server.sh` 已包含），路径不同发行版自动适配。
+- **中文排印**：`static/js/typeset.js` 在字体加载完成后按真实字宽重新断行，实现避头尾（标点不落行首/行尾）、中西文 1/4 字空隙、行尾标点压缩与强制两端对齐；截图里的效果都来自这里，没 JS 时退回浏览器默认折行。
+- 正文宽度 800px、字号 17px、行高 1.75；无 JS 时仍可正常阅读。
