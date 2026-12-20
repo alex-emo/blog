@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import models, pagecache, schemas
 from app import fonts
 from app.markdown_render import render_inline, render_with_toc
-from app.models import Comment, Post, PostStatus, Tag
+from app.models import Comment, Post, PostKind, PostStatus, Tag
 from app.utils.text import excerpt, slugify, unique_slug
 
 
@@ -263,21 +263,30 @@ def get_post_by_id(db: Session, post_id: int) -> Post | None:
 
 
 def neighbors(db: Session, post: Post) -> tuple[Post | None, Post | None]:
-    """按发布时间取上一篇 / 下一篇（仅已发布）。"""
+    """按发布时间取上一篇 / 下一篇（仅已发布文章，不含独立页面）。"""
     anchor = post.published_at or post.created_at
+    published_articles = (
+        Post.status == PostStatus.PUBLISHED,
+        Post.kind == PostKind.POST,
+        Post.id != post.id,
+    )
 
     prev_post = db.execute(
         select(Post)
-        .where(Post.status == PostStatus.PUBLISHED, Post.id != post.id,
-               func.coalesce(Post.published_at, Post.created_at) < anchor)
+        .where(
+            *published_articles,
+            func.coalesce(Post.published_at, Post.created_at) < anchor,
+        )
         .order_by(func.coalesce(Post.published_at, Post.created_at).desc())
         .limit(1)
     ).scalar_one_or_none()
 
     next_post = db.execute(
         select(Post)
-        .where(Post.status == PostStatus.PUBLISHED, Post.id != post.id,
-               func.coalesce(Post.published_at, Post.created_at) > anchor)
+        .where(
+            *published_articles,
+            func.coalesce(Post.published_at, Post.created_at) > anchor,
+        )
         .order_by(func.coalesce(Post.published_at, Post.created_at).asc())
         .limit(1)
     ).scalar_one_or_none()

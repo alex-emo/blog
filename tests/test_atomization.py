@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from app import page_registry, pagecache, templating
 from app.database import SessionLocal
 from app.models import Post, PostKind, PostStatus
+from app.services import posts as post_service
 
 
 def _add_page(slug: str, *, title: str = "独立页") -> int:
@@ -117,3 +118,43 @@ def test_security_txt_expires_is_dynamic(client):
     expected_year = (datetime.now(timezone.utc).year) + 1
     assert f"Expires: {expected_year}-" in body
     assert "Preferred-Languages: zh-CN" in body
+
+
+def test_neighbors_only_include_published_articles(client):
+    created: list[int] = []
+    specs = [
+        ("neighbor-prev", "上一篇文章", PostKind.POST, datetime(2099, 1, 1, tzinfo=timezone.utc)),
+        ("neighbor-page", "独立页面", PostKind.PAGE, datetime(2099, 1, 2, tzinfo=timezone.utc)),
+        ("neighbor-anchor", "当前文章", PostKind.POST, datetime(2099, 1, 3, tzinfo=timezone.utc)),
+        ("neighbor-next", "下一篇文章", PostKind.POST, datetime(2099, 1, 4, tzinfo=timezone.utc)),
+    ]
+    try:
+        with SessionLocal() as db:
+            for slug, title, kind, published_at in specs:
+                post = Post(
+                    slug=slug,
+                    title=title,
+                    content_html="<p>正文</p>",
+                    content_md="正文",
+                    kind=kind,
+                    status=PostStatus.PUBLISHED,
+                    published_at=published_at,
+                )
+                db.add(post)
+                db.flush()
+                created.append(post.id)
+            db.commit()
+
+            anchor = db.query(Post).filter(Post.slug == "neighbor-anchor").one()
+            prev_post, next_post = post_service.neighbors(db, anchor)
+            assert prev_post is not None and prev_post.slug == "neighbor-prev"
+            assert next_post is not None and next_post.slug == "neighbor-next"
+
+        page = client.get("/neighbor-anchor")
+        assert page.status_code == 200
+        assert 'href="/neighbor-prev"' in page.text
+        assert 'href="/neighbor-next"' in page.text
+        assert 'href="/neighbor-page"' not in page.text
+    finally:
+        for post_id in created:
+            _delete_post(post_id)
