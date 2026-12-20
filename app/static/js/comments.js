@@ -15,6 +15,8 @@
   const parentInput = document.getElementById("comment-parent");
   const submitButton = document.getElementById("comment-submit");
   const messageEl = document.getElementById("comment-msg");
+  const openButton = document.getElementById("comment-open");
+  let captchaLoaded = false;
 
   let captchaId = "";
   let replyingTo = null;
@@ -33,11 +35,38 @@
     messageEl.className = "form-msg " + (isError ? "err" : "ok");
   }
 
-  // Esc：撤回正在回复的对象
+  function closeForm() {
+    if (form.hidden) return;
+    form.hidden = true;
+    showMessage("", false);
+    resetReply();
+    if (openButton) {
+      openButton.hidden = false;
+      openButton.focus({ preventScroll: true });
+    }
+  }
+
+  function openForm() {
+    form.hidden = false;
+    if (openButton) openButton.hidden = true;
+    if (!captchaLoaded) {
+      captchaLoaded = true;
+      loadCaptcha();
+    }
+    contentInput.focus({ preventScroll: true });
+  }
+
+  if (openButton) openButton.addEventListener("click", openForm);
+
+  // Esc：先撤回回复，再收起表单
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !replyingTo) return;
-    cancelReply();
-    showMessage("已取消回复", false);
+    if (event.key !== "Escape") return;
+    if (replyingTo) {
+      cancelReply();
+      showMessage("已取消回复", false);
+      return;
+    }
+    closeForm();
   });
 
   async function loadCaptcha() {
@@ -62,10 +91,10 @@
 
   captchaImage.addEventListener("click", loadCaptcha);
   captchaRefresh.addEventListener("click", loadCaptcha);
-  loadCaptcha();
 
   section.querySelectorAll(".comment-reply").forEach((button) => {
     button.addEventListener("click", () => {
+      openForm();
       if (replyingTo === button.dataset.parent) {
         cancelReply();
         return;

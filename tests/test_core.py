@@ -103,6 +103,13 @@ def test_comment_needs_approval(client, published_post):
     assert [item["author_name"] for item in visible] == ["路人"]
 
 
+def test_comment_form_is_collapsed_by_default(client, published_post):
+    page = client.get(f"/{published_post['slug']}")
+    assert page.status_code == 200
+    assert 'id="comment-open"' in page.text
+    assert '<form id="comment-form" class="comment-form" novalidate hidden>' in page.text
+
+
 def test_failed_captcha_does_not_lock_the_user_out(client, published_post, monkeypatch):
     """验证码输错只报错，不应把下一次正确提交挡在 60 秒限流外。"""
     state = {"ok": False}
