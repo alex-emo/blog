@@ -19,6 +19,7 @@ echo "==> 同步代码到 $REMOTE:$APP_DIR"
 rsync -avz --delete \
   --exclude venv --exclude __pycache__ --exclude '*.pyc' \
   --exclude .env --exclude blog.db --exclude 'blog.db-*' \
+  --exclude app/static/css/palette.css --exclude app/static/css/tokens.css \
   --exclude media --exclude backups --exclude .git \
   "$HERE/" "$REMOTE:$APP_DIR/"
 
