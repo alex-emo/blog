@@ -1,0 +1,185 @@
+/* ============================================================
+   全站配色方案（唯一的色值来源）
+   ------------------------------------------------------------
+   前台 style.css 与后台 admin.css 都不再写具体色值，只引用这里的变量。
+   结构：
+     1. 色板基元（只有这里出现 #xxx / rgba）
+     2. 区域语义（各区域用到的颜色在这里统一分配）
+     3. 旧变量别名（兼容既有规则，统一映射到基元）
+   生成方式：app/palette.py 从主体色推导，写入 app/static/css/palette.css。
+   ============================================================ */
+
+/* ============================================================ 1. 色板基元（浅色） */
+:root {
+  color-scheme: light;
+
+  /* 中性色：背景 / 表面 / 文字 / 边框 */
+  --c-page: {{light_page}};
+  --c-surface: {{light_surface}};
+  --c-surface-muted: {{light_surface_muted}};
+  --c-fg: {{light_fg}};
+  --c-fg-muted: {{light_fg_muted}};
+  --c-fg-faint: {{light_fg_faint}};
+  --c-border: {{light_border}};
+  /* 表单控件专用边框：对页面/表面 >= 3:1，装饰性边框仍用 --c-border */
+  --c-border-control: {{light_border_control}};
+
+  /* 主色族（由主体色推导） */
+  --c-accent: {{light_accent}};
+  --c-accent-strong: {{light_accent_strong}};
+  --c-accent-soft: {{light_accent_soft}};
+  --c-accent-deep: {{light_accent_deep}};
+  --c-on-accent: {{light_on_accent}};
+  --c-link: {{light_link}};
+  --c-link-hover: {{light_link_hover}};
+
+  /* 状态色（固定，不随主体色变化） */
+  --c-danger: #c0392b;
+  --c-ok: #1e7a4d;
+
+  /* 代码块底色 */
+  --c-code: {{light_code}};
+
+  /* 投影 */
+  --c-shadow: rgba(0, 0, 0, .22);
+
+  /* 年度旗帜（仅 11.10–11.25 使用，不参与日常配色，不随主体色变化） */
+  --c-flag-blue: rgba(91, 206, 250, .34);
+  --c-flag-pink: rgba(245, 169, 184, .32);
+  --c-flag-white: rgba(255, 255, 255, .55);
+  --c-flag-blue-dim: rgba(91, 206, 250, .24);
+  --c-flag-pink-dim: rgba(245, 169, 184, .22);
+  --c-flag-white-dim: rgba(255, 255, 255, .10);
+  /* 纪念花瓣（canvas 填充需要不透明色，集中定义在这里） */
+  --c-petal-blue: #8fb6ff;
+  --c-petal-pink: #f7a6c4;
+  --c-petal-white: #d6e4ff;
+  --c-petal-white-2: #ffd6e6;
+  --c-petal-blue-dim: #6f9eef;
+  --c-petal-pink-dim: #f28ab2;
+  --c-petal-white-dim: #bcd3ff;
+  --c-petal-white-dim-2: #ffc9de;
+}
+
+/* ============================================================ 1. 色板基元（深色） */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-page: {{dark_page}};
+  --c-surface: {{dark_surface}};
+  --c-surface-muted: {{dark_surface_muted}};
+  --c-fg: {{dark_fg}};
+  --c-fg-muted: {{dark_fg_muted}};
+  --c-fg-faint: {{dark_fg_faint}};
+  --c-border: {{dark_border}};
+  --c-border-control: {{dark_border_control}};
+
+  --c-accent: {{dark_accent}};
+  --c-accent-strong: {{dark_accent_strong}};
+  --c-accent-soft: {{dark_accent_soft}};
+  --c-accent-deep: {{dark_accent_deep}};
+  --c-on-accent: {{dark_on_accent}};
+  --c-link: {{dark_link}};
+  --c-link-hover: {{dark_link_hover}};
+
+  --c-code: {{dark_code}};
+}
+
+/* ============================================================ 2. 区域语义（按区域分配，组件只引用这些） */
+:root {
+  /* 页面骨架 */
+  --area-page-bg: var(--c-page);
+  --area-page-fg: var(--c-fg);
+
+  /* 顶部导航 */
+  --area-header-bg: color-mix(in srgb, var(--c-page) 90%, transparent);
+  --area-header-fg: var(--c-fg);
+  --area-header-border: var(--c-border);
+
+  /* 左侧名片 / 侧栏 */
+  --area-sidebar-bg: var(--c-surface);
+  --area-sidebar-fg: var(--c-fg);
+
+  /* 文章卡片 / 列表 */
+  --area-card-bg: var(--c-surface);
+  --area-card-bg-hover: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface));
+  --area-card-fg: var(--c-fg);
+
+  /* 正文 / 排版 */
+  --area-prose-fg: var(--c-fg);
+  --area-prose-muted: var(--c-fg-muted);
+  --area-prose-border: var(--c-border);
+  --area-prose-quote-bg: var(--c-surface-muted);
+
+  /* 代码 */
+  --area-code-bg: var(--c-code);
+  --area-code-border: var(--c-border);
+  --area-code-inline-bg: var(--c-code);
+
+  /* 标签 / 徽章 */
+  --area-tag-bg: var(--c-accent-soft);
+  --area-tag-fg: var(--c-accent-strong);
+  --area-chip-bg: var(--c-surface-muted);
+  --area-chip-fg: var(--c-fg-muted);
+
+  /* 链接 / 主按钮 */
+  --area-link: var(--c-link);
+  --area-link-hover: var(--c-link-hover);
+  --area-button-primary-bg: var(--c-accent);
+  --area-button-primary-bg-hover: var(--c-accent-strong);
+  --area-button-primary-fg: var(--c-on-accent);
+  --area-button-ghost-bg: var(--c-surface);
+  --area-button-ghost-fg: var(--c-fg-muted);
+
+  /* 表单 / 输入框 */
+  --area-input-bg: var(--c-page);
+  --area-input-border: var(--c-border-control);
+  --area-input-fg: var(--c-fg);
+  --area-input-focus: var(--c-accent);
+
+  /* 页脚 */
+  --area-footer-bg: transparent;
+  --area-footer-fg: var(--c-fg-muted);
+  --area-footer-border: var(--c-border);
+
+  /* 后台 */
+  --area-admin-bg: var(--c-page);
+  --area-admin-panel-bg: var(--c-surface);
+  --area-admin-panel-fg: var(--c-fg);
+  --area-admin-table-head-bg: var(--c-page);
+  --area-admin-toast-bg: var(--c-fg);
+  --area-admin-toast-fg: var(--c-page);
+  --area-admin-danger: var(--c-danger);
+  --area-admin-ok: var(--c-ok);
+
+  /* 交互反馈 */
+  --area-hover-tint: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface));
+  --area-focus-ring: 0 0 0 var(--focus-ring-width) var(--c-accent);
+  --area-shadow: var(--c-shadow);
+}
+
+/* ============================================================ 3. 旧变量别名（兼容既有规则） */
+:root {
+  --bg: var(--c-page);
+  --bg-soft: var(--c-surface-muted);
+  --bg-elevated: var(--c-surface);
+  --fg: var(--c-fg);
+  --fg-muted: var(--c-fg-muted);
+  --fg-faint: var(--c-fg-faint);
+  --border: var(--c-border);
+  --border-control: var(--c-border-control);
+  --accent: var(--c-accent);
+  --accent-strong: var(--c-accent-strong);
+  --accent-soft: var(--c-accent-soft);
+  --accent-deep: var(--c-accent-deep);
+  --accent-contrast: var(--c-on-accent);
+  --link: var(--c-link);
+  --link-hover: var(--c-link-hover);
+  --code-bg: var(--c-code);
+  --danger: var(--c-danger);
+  --ok: var(--c-ok);
+  --hover-tint: var(--area-hover-tint);
+  --focus-ring: var(--area-focus-ring);
+  --shadow: none;
+  --shadow-hover: none;
+}

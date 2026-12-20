@@ -1,17 +1,30 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ settings.site_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="{{ asset_url('/static/js/theme-init.js') }}"></script>
   <meta name="robots" content="noindex, nofollow">
   <title>登录 · {{ settings.site_name }}</title>
-  <link rel="icon" href="{{ asset_url('/static/favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ asset_url('/static/favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset_url('/static/img/favicon-32.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_url('/static/img/apple-touch-icon.png') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/palette.css') }}">
   <link rel="stylesheet" href="{{ asset_url('/static/css/admin.css') }}">
 </head>
 <body class="login-body" data-page="login" data-next="{{ next_url }}">
   <main class="login-card">
     <h1 class="login-title">{{ settings.site_name }}</h1>
     <p class="login-sub muted">登录后可以写文章、审评论。</p>
+
+    {% if device_required or not device_trusted %}
+    <div class="login-notice" role="status">
+      <p>本设备尚未加入后台设备白名单，无法登录。</p>
+      <p><a href="/admin/device?next={{ next_url|urlencode }}">使用设备码绑定此设备 →</a></p>
+      <p class="muted">设备码需在服务器上执行 <code>venv/bin/python -m scripts.manage device-add 设备名</code> 生成。</p>
+    </div>
+    {% endif %}
 
     <form id="login-form" novalidate>
       <div class="field">

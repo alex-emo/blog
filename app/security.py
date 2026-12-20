@@ -64,3 +64,23 @@ def read_session_token(token: str) -> str | None:
 # ---------------------------------------------------------------- CSRF
 def new_csrf_token() -> str:
     return secrets.token_urlsafe(32)
+
+
+# ---------------------------------------------------------------- 设备白名单
+_device_serializer = URLSafeTimedSerializer(settings.secret_key, salt="admin-device")
+
+
+def create_device_token(device_id: str) -> str:
+    return _device_serializer.dumps({"d": device_id})
+
+
+def read_device_token(token: str) -> str | None:
+    """返回设备 id；签名不对或过期返回 None。"""
+    try:
+        data = _device_serializer.loads(token, max_age=settings.device_cookie_max_age)
+    except (BadSignature, SignatureExpired):
+        return None
+    if not isinstance(data, dict):
+        return None
+    device_id = data.get("d")
+    return device_id if isinstance(device_id, str) else None

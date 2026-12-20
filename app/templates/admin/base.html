@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ settings.site_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="{{ asset_url('/static/js/theme-init.js') }}"></script>
   <meta name="robots" content="noindex, nofollow">
   <title>{% block title %}后台{% endblock %} · {{ settings.site_name }}</title>
   <link rel="icon" href="{{ asset_url('/static/favicon.ico') }}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ asset_url('/static/img/favicon-32.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_url('/static/img/apple-touch-icon.png') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/palette.css') }}">
   <link rel="stylesheet" href="{{ asset_url('/static/css/admin.css') }}">
+
   <link rel="stylesheet" href="{{ asset_url('/static/css/pygments.css') }}">
   {% block head %}{% endblock %}
 </head>

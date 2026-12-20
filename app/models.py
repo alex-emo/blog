@@ -46,6 +46,14 @@ class PostStatus:
     ALL = (DRAFT, PUBLISHED)
 
 
+class PostKind:
+    """文章 / 独立页面（关于、友链这类不按时间排序的内容）。"""
+
+    POST = "post"
+    PAGE = "page"
+    ALL = (POST, PAGE)
+
+
 class Post(Base):
     __tablename__ = "posts"
 
@@ -59,6 +67,7 @@ class Post(Base):
     content_toc: Mapped[str] = mapped_column(Text, default="")
     cover_image: Mapped[str | None] = mapped_column(String(300), nullable=True)
 
+    kind: Mapped[str] = mapped_column(String(16), default=PostKind.POST, index=True)
     status: Mapped[str] = mapped_column(String(16), default=PostStatus.DRAFT, index=True)
     views: Mapped[int] = mapped_column(Integer, default=0)
 
@@ -152,3 +161,23 @@ class SiteSetting(Base):
     key: Mapped[str] = mapped_column(String(60), primary_key=True)
     value: Mapped[str] = mapped_column(Text, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class AdminDevice(Base):
+    """后台设备白名单：只有已绑定的浏览器（可信设备 Cookie）才能访问后台。
+
+    新设备只能通过服务器命令行 ``scripts.manage device-add`` 生成一次性设备码，
+    在 ``/admin/device`` 页面完成绑定；没有浏览器自助注册入口。
+    """
+
+    __tablename__ = "admin_devices"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    enrolled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    enroll_code_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    enroll_expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

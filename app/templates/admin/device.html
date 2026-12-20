@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ settings.site_language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="{{ asset_url('/static/js/theme-init.js') }}"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>绑定设备 · {{ settings.site_name }}</title>
+  <link rel="icon" href="{{ asset_url('/static/favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset_url('/static/img/favicon-32.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_url('/static/img/apple-touch-icon.png') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/palette.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/admin.css') }}">
+</head>
+<body class="login-body" data-page="device">
+  <main class="login-card">
+    <h1 class="login-title">{{ settings.site_name }}</h1>
+    <p class="login-sub muted">绑定后台设备白名单（仅管理员在服务器上生成设备码）</p>
+
+    {% if error %}<p class="form-msg err" role="alert">{{ error }}</p>{% endif %}
+    {% if device_trusted %}
+    <p class="form-msg ok">本设备已绑定，可以直接登录后台。</p>
+    {% endif %}
+
+    <form method="post" action="/admin/device">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="code">设备码</label>
+        <input id="code" name="code" type="text" autocomplete="off" inputmode="text"
+               placeholder="一次性设备码" required>
+      </div>
+      <button type="submit" class="btn-primary btn-block">绑定此设备</button>
+    </form>
+    <p class="login-footer"><a href="/admin/login">← 返回登录</a></p>
+  </main>
+</body>
+</html>

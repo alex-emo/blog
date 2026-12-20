@@ -7,7 +7,9 @@
 <div class="error-page">
   <p class="error-code">{{ code }}</p>
   <h1 class="error-message">{{ message }}</h1>
-  <p class="muted">可能是链接过期、文章被删除，或者地址输错了。</p>
+  <p class="muted">
+    {% if code == 404 %}可能是链接过期、文章被删除，或者地址输错了。{% else %}服务暂时不可用，稍后刷新再试。{% endif %}
+  </p>
   <div class="error-actions">
     <a class="btn-primary" href="/">回首页</a>
     <a class="btn-ghost" href="/tags">看看标签</a>

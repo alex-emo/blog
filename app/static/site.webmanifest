@@ -1,7 +1,7 @@
 {
-  "name": "Alex 的博客",
-  "short_name": "Alex",
-  "description": "记录技术、折腾与日常。",
+  "name": "我的博客",
+  "short_name": "我的博客",
+  "description": "记录技术与生活。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

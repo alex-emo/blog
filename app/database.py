@@ -10,12 +10,19 @@ from app.config import settings
 
 # check_same_thread=False：FastAPI 的线程池里会跨线程复用连接
 # timeout=15：写锁冲突时最多等 15 秒，避免 SQLite 直接抛 database is locked
-engine = create_engine(
-    settings.database_url,
-    connect_args={"check_same_thread": False, "timeout": 15},
-    pool_pre_ping=True,
-    future=True,
-)
+_engine_kwargs: dict = {
+    "connect_args": {"check_same_thread": False, "timeout": 15},
+    "pool_pre_ping": True,
+    "future": True,
+}
+# 内存库（个别测试/临时用法）使用默认 SingletonThreadPool，不接受 pool_size 参数
+if ":memory:" not in settings.database_url:
+    _engine_kwargs.update(
+        pool_size=settings.db_pool_size,
+        max_overflow=settings.db_max_overflow,
+        pool_timeout=settings.db_pool_timeout,
+    )
+engine = create_engine(settings.database_url, **_engine_kwargs)
 
 
 @event.listens_for(engine, "connect")

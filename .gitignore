@@ -9,6 +9,15 @@ media/
 .pytest_cache/
 .DS_Store
 backups/
+.preview*
 .dev-server.log
 text/
-.preview*
+.openssl3/
+
+# 运行时按主体色 / 样式设置生成
+app/static/css/palette.css
+app/static/css/tokens.css
+
+# 配色预览产物
+palette-preview*
+palette-*.png

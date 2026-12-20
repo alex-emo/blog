@@ -9,12 +9,7 @@
 {% endblock %}
 
 {% block head %}
-<script>
-  window.MathJax = {
-    tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
-    options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
-  };
-</script>
+<script src="{{ asset_url('/static/js/mathjax-init.js') }}"></script>
 <script defer src="{{ asset_url('/static/vendor/mathjax/tex-mml-svg.js') }}"></script>
 {% endblock %}
 
@@ -80,7 +75,7 @@
 
   <div class="editor-footer">
     <span class="muted" id="post-note"></span>
-    <button type="button" class="btn-ghost" id="delete-post" hidden>删除文章</button>
+    <button type="button" class="btn-danger" id="delete-post" hidden>删除文章</button>
   </div>
 </form>
 {% endblock %}

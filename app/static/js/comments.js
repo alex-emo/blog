@@ -15,8 +15,6 @@
   const parentInput = document.getElementById("comment-parent");
   const submitButton = document.getElementById("comment-submit");
   const messageEl = document.getElementById("comment-msg");
-  const openButton = document.getElementById("comment-open");
-  let captchaLoaded = false;
 
   let captchaId = "";
   let replyingTo = null;
@@ -35,17 +33,12 @@
     messageEl.className = "form-msg " + (isError ? "err" : "ok");
   }
 
-  function openForm() {
-    form.hidden = false;
-    if (openButton) openButton.hidden = true;
-    if (!captchaLoaded) {
-      captchaLoaded = true;
-      loadCaptcha();
-    }
-    contentInput.focus({ preventScroll: true });
-  }
-
-  if (openButton) openButton.addEventListener("click", openForm);
+  // Esc：撤回正在回复的对象
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !replyingTo) return;
+    cancelReply();
+    showMessage("已取消回复", false);
+  });
 
   async function loadCaptcha() {
     captchaImage.alt = "验证码加载中";
@@ -69,10 +62,10 @@
 
   captchaImage.addEventListener("click", loadCaptcha);
   captchaRefresh.addEventListener("click", loadCaptcha);
+  loadCaptcha();
 
   section.querySelectorAll(".comment-reply").forEach((button) => {
     button.addEventListener("click", () => {
-      openForm();
       if (replyingTo === button.dataset.parent) {
         cancelReply();
         return;
@@ -145,7 +138,9 @@
     }
 
     const submitted = contentInput.value.trim();
+    const originalLabel = submitButton.textContent;
     submitButton.disabled = true;
+    submitButton.textContent = "提交中…";
     showMessage("提交中…", false);
 
     try {
@@ -186,6 +181,7 @@
       loadCaptcha();
     } finally {
       submitButton.disabled = false;
+      submitButton.textContent = originalLabel;
     }
   });
 

@@ -102,7 +102,10 @@ def _normalize_math_blocks(text: str) -> str:
             if j < len(lines):
                 if out and out[-1].strip():
                     out.append("")
-                out.extend(lines[i : j + 1])
+                # $$ 块内部不能有空行，否则 arithmatex 会把整块当普通段落
+                out.append(lines[i])
+                out.extend(lines[k] for k in range(i + 1, j) if lines[k].strip())
+                out.append(lines[j])
                 if j + 1 < len(lines) and lines[j + 1].strip():
                     out.append("")
                 i = j + 1

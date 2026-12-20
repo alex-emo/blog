@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block body_class %}page-single{% endblock %}
+{% block title %}{{ page.title }} · {{ settings.site_name }}{% endblock %}
+{% block description %}{{ page.summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block canonical %}{{ settings.site_url }}{{ page_path }}{% endblock %}
+
+{% block content %}
+<article class="single-page">
+  {% if back_url %}
+  <p class="single-back"><a href="{{ back_url }}">{{ back_label }}</a></p>
+  {% endif %}
+
+  <p class="single-meta">最后更新 <time datetime="{{ updated|iso }}">{{ updated|dt }}</time></p>
+  <h1 class="single-title">{{ page_title_html|safe }}</h1>
+
+  <div class="prose">{{ page.content_html|safe }}</div>
+
+  {% if show_add_me %}
+    {% include "partials/add_me.html" %}
+  {% endif %}
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('/static/js/typeset.js') }}" defer></script>
+{% if show_add_me %}
+<script src="{{ asset_url('/static/js/copy.js') }}" defer></script>
+{% endif %}
+{% endblock %}

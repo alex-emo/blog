@@ -2,15 +2,14 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import models, schemas
 from app.database import get_db
 from app.deps import require_admin, require_admin_csrf
-from app.markdown_render import render_with_toc
-from app.models import Comment, CommentStatus, Post, PostStatus
+from app.models import Post, PostStatus
 from app.services import posts as post_service
+from app.services import stats as stats_service
 
 router = APIRouter(prefix="/api/admin", tags=["admin-posts"])
 
@@ -37,8 +36,7 @@ def preview_markdown(
     admin: models.AdminUser = Depends(require_admin),
 ):
     """编辑器实时预览用：走和正文相同的渲染管线。"""
-    html, _toc = render_with_toc(payload.content_md)
-    return schemas.MarkdownPreviewOut(html=html)
+    return schemas.MarkdownPreviewOut(html=post_service.render_preview(payload.content_md))
 
 
 @router.get("/posts", response_model=schemas.PostPage)
@@ -57,6 +55,7 @@ def list_posts(
         keyword=q,
         status=status_filter,
         include_drafts=True,
+        kind=None,
     )
     return post_service.serialize_page(db, result)
 
@@ -110,19 +109,4 @@ def stats(
     admin: models.AdminUser = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    def count_posts(status: str | None = None) -> int:
-        stmt = select(func.count(Post.id))
-        if status:
-            stmt = stmt.where(Post.status == status)
-        return db.execute(stmt).scalar_one()
-
-    return schemas.AdminStats(
-        posts_total=count_posts(),
-        posts_published=count_posts(PostStatus.PUBLISHED),
-        posts_draft=count_posts(PostStatus.DRAFT),
-        comments_pending=db.execute(
-            select(func.count(Comment.id)).where(Comment.status == CommentStatus.PENDING)
-        ).scalar_one(),
-        comments_total=db.execute(select(func.count(Comment.id))).scalar_one(),
-        views_total=db.execute(select(func.coalesce(func.sum(Post.views), 0))).scalar_one(),
-    )
+    return schemas.AdminStats(**stats_service.admin_counts(db))

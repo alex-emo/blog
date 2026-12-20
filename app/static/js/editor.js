@@ -275,7 +275,7 @@
 
   deleteButton.addEventListener("click", async () => {
     if (!postId) return;
-    if (!confirm("删除这篇文章？操作不可撤销。")) return;
+    if (!confirm("删除这篇文章？此操作不可撤销。")) return;
     try {
       await Api.del("/api/admin/posts/" + postId);
       dirty = false;

@@ -1,13 +1,14 @@
 """文章相关的业务逻辑：slug、标签、CRUD、列表查询。"""
 from __future__ import annotations
 
+import hashlib
 import math
 from dataclasses import dataclass
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session, selectinload
 
-from app import models, schemas
+from app import models, pagecache, schemas
 from app import fonts
 from app.markdown_render import render_inline, render_with_toc
 from app.models import Comment, Post, PostStatus, Tag
@@ -58,7 +59,9 @@ def normalize_tag_names(names: list[str]) -> list[str]:
 def resolve_tags(db: Session, names: list[str]) -> list[Tag]:
     tags: list[Tag] = []
     for name in normalize_tag_names(names):
-        tag_slug = slugify(name) or f"tag-{abs(hash(name)) % 100000}"
+        tag_slug = slugify(name) or (
+            "tag-" + hashlib.sha1(name.encode("utf-8")).hexdigest()[:10]
+        )
         tag = db.execute(select(Tag).where(Tag.name == name)).scalar_one_or_none()
         if tag is None:
             tag = db.execute(select(Tag).where(Tag.slug == tag_slug)).scalar_one_or_none()
@@ -101,6 +104,7 @@ def create_post(db: Session, payload: schemas.PostCreate) -> Post:
         title=payload.title.strip(),
         summary=payload.summary.strip(),
         cover_image=payload.cover_image or None,
+        kind=payload.kind,
         status=payload.status,
         tags=resolve_tags(db, payload.tags),
     )
@@ -109,6 +113,7 @@ def create_post(db: Session, payload: schemas.PostCreate) -> Post:
         post.published_at = models.utcnow()
     db.add(post)
     db.commit()
+    _invalidate_public_cache()
     db.refresh(post)
     return post
 
@@ -139,6 +144,7 @@ def update_post(db: Session, post: Post, payload: schemas.PostUpdate) -> Post:
         post.status = data["status"]
 
     db.commit()
+    _invalidate_public_cache()
     db.refresh(post)
     return post
 
@@ -146,6 +152,23 @@ def update_post(db: Session, post: Post, payload: schemas.PostUpdate) -> Post:
 def delete_post(db: Session, post: Post) -> None:
     db.delete(post)
     db.commit()
+    _invalidate_public_cache()
+
+
+def _invalidate_public_cache() -> None:
+    """文章变更后清空公开页面缓存与统计缓存。"""
+    pagecache.invalidate_public_cache()
+
+
+def render_preview(content_md: str) -> str:
+    """编辑器预览：与正文共用同一套 Markdown 渲染管线，只返回 HTML。"""
+    html, _toc = render_with_toc(content_md)
+    return html
+
+
+def rerender_post(post: Post) -> None:
+    """用当前 Markdown 管线重渲染正文 HTML 与目录（不提交事务）。"""
+    _apply_content(post, post.content_md)
 
 
 # ------------------------------------------------------------------ 读
@@ -169,11 +192,14 @@ def list_posts(
     keyword: str | None = None,
     status: str | None = PostStatus.PUBLISHED,
     include_drafts: bool = False,
+    kind: str = "post",
 ) -> PageResult:
     page = max(1, page)
     page_size = max(1, min(page_size, 50))
 
     stmt = select(Post).options(selectinload(Post.tags))
+    if kind:
+        stmt = stmt.where(Post.kind == kind)
 
     if include_drafts:
         if status in PostStatus.ALL:
@@ -185,8 +211,17 @@ def list_posts(
         stmt = stmt.join(Post.tags).where(Tag.slug == tag_slug)
 
     if keyword:
-        like = f"%{keyword.strip()}%"
-        stmt = stmt.where(or_(Post.title.like(like), Post.summary.like(like)))
+        kw = keyword.strip()
+        fts_ids = _fts_ids(db, kw)
+        if fts_ids is not None:
+            if not fts_ids:
+                return PageResult(items=[], total=0, page=page, page_size=page_size)
+            stmt = stmt.where(Post.id.in_(fts_ids))
+        else:
+            like = f"%{kw}%"
+            stmt = stmt.where(
+                or_(Post.title.like(like), Post.summary.like(like), Post.content_md.like(like))
+            )
 
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
 
@@ -198,6 +233,21 @@ def list_posts(
     return PageResult(
         items=list(rows), total=total, page=page, page_size=page_size
     )
+
+
+def _fts_ids(db: Session, keyword: str) -> list[int] | None:
+    """≥3 个字符走 FTS5 trigram 索引；太短或索引不可用时返回 None 回退 LIKE。"""
+    terms = [term for term in keyword.split() if term]
+    if len(keyword) < 3 or not terms:
+        return None
+    match = " ".join('"' + term.replace('"', '""') + '"' for term in terms)
+    try:
+        rows = db.execute(
+            text("SELECT rowid FROM posts_fts WHERE posts_fts MATCH :q"), {"q": match}
+        ).scalars().all()
+    except Exception:
+        return None
+    return [int(row) for row in rows]
 
 
 def get_post_by_slug(db: Session, slug: str) -> Post | None:

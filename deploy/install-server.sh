@@ -24,7 +24,7 @@ ADMIN_USER="${ADMIN_USER:-admin}"
 SITE_NAME="${SITE_NAME:-我的博客}"
 SITE_DESCRIPTION="${SITE_DESCRIPTION:-记录技术与生活。}"
 SITE_AUTHOR="${SITE_AUTHOR:-站长}"
-SITE_SIGNATURE="${SITE_SIGNATURE:-记录技术与生活。}"
+SITE_SIGNATURE="${SITE_SIGNATURE:-}"
 LETSENCRYPT_EMAIL="${LETSENCRYPT_EMAIL:-}"
 ENABLE_HTTPS="${ENABLE_HTTPS:-1}"
 MODE="${MODE:-nginx}"
@@ -49,7 +49,7 @@ command -v apt-get >/dev/null || die "只支持 Debian/Ubuntu"
 say "1/9 安装系统依赖"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv python3-pip sqlite3 rsync ufw curl sudo util-linux passwd
+apt-get install -y -qq python3 python3-venv python3-pip sqlite3 rsync ufw curl sudo util-linux passwd fonts-noto-cjk
 if [ "$MODE" = "nginx" ]; then
   apt-get install -y -qq nginx certbot openssl
 fi
@@ -95,7 +95,9 @@ SITE_AVATAR=/static/img/avatar.png
 SITE_EMAIL=
 SITE_X=
 SITE_TELEGRAM=
+SITE_GITHUB=
 SITE_TIMEZONE=Asia/Shanghai
+SITE_LANGUAGE=zh-CN
 SECRET_KEY=$SECRET_KEY
 COOKIE_SECURE=$COOKIE_SECURE
 DEBUG=0

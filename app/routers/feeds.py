@@ -1,7 +1,7 @@
 """RSS 与 sitemap：给订阅器和搜索引擎用。"""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
 
@@ -10,10 +10,11 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import page_registry
 from app.config import settings
 from app.database import get_db
 from app.markdown_render import strip_inline
-from app.models import Post, PostStatus, Tag
+from app.models import Post, PostKind, PostStatus, Tag
 from app.utils.timez import to_local
 
 router = APIRouter(tags=["feeds"], include_in_schema=False)
@@ -33,7 +34,7 @@ def _cdata(html: str) -> str:
 def _published_posts(db: Session, limit: int | None = None) -> list[Post]:
     stmt = (
         select(Post)
-        .where(Post.status == PostStatus.PUBLISHED)
+        .where(Post.status == PostStatus.PUBLISHED, Post.kind == PostKind.POST)
         .order_by(Post.published_at.desc(), Post.created_at.desc())
     )
     if limit:
@@ -69,7 +70,8 @@ def rss(db: Session = Depends(get_db)) -> Response:
     <title>{escape(settings.site_name)}</title>
     <link>{base}/</link>
     <description>{escape(settings.site_description)}</description>
-    <language>zh-CN</language>
+    <language>{escape(settings.site_language)}</language>
+    <copyright>© {escape(settings.site_author)} · 文章 {escape(settings.article_license_name)} · 代码 {escape(settings.code_license_name)}</copyright>
     <generator>{escape(settings.site_name)}</generator>
     <lastBuildDate>{format_datetime(to_local(datetime.now(timezone.utc)))}</lastBuildDate>
     <atom:link href="{base}/rss.xml" rel="self" type="application/rss+xml"/>
@@ -90,10 +92,10 @@ def sitemap(db: Session = Depends(get_db)) -> Response:
         if when and (latest is None or when > latest):
             latest = when
     home_mod = f"<lastmod>{latest.date().isoformat()}</lastmod>" if latest else ""
-    urls = [
-        f"  <url><loc>{base}/</loc>{home_mod}</url>",
-        f"  <url><loc>{base}/tags</loc>{home_mod}</url>",
-    ]
+    urls = []
+    for static_path in page_registry.sitemap_static_paths():
+        loc = f"{base}/" if static_path == "/" else f"{base}{static_path}"
+        urls.append(f"  <url><loc>{loc}</loc>{home_mod}</url>")
 
     for post in posts:
         when = to_local(post.published_at or post.created_at)
@@ -104,7 +106,7 @@ def sitemap(db: Session = Depends(get_db)) -> Response:
         db.execute(
             select(Tag)
             .join(Tag.posts)
-            .where(Post.status == PostStatus.PUBLISHED)
+            .where(Post.status == PostStatus.PUBLISHED, Post.kind == PostKind.POST)
             .distinct()
             .order_by(Tag.name)
         )
@@ -115,11 +117,26 @@ def sitemap(db: Session = Depends(get_db)) -> Response:
         whens = [
             to_local(p.published_at or p.created_at)
             for p in tag.posts
-            if p.status == PostStatus.PUBLISHED
+            if p.status == PostStatus.PUBLISHED and p.kind == PostKind.POST
         ]
         whens = [w for w in whens if w]
         tag_mod = f"<lastmod>{max(whens).date().isoformat()}</lastmod>" if whens else ""
         urls.append(f"  <url><loc>{base}/tag/{tag.slug}</loc>{tag_mod}</url>")
+
+    # 独立页面（关于等）也要进 sitemap
+    pages = db.execute(
+        select(Post)
+        .where(Post.status == PostStatus.PUBLISHED, Post.kind == PostKind.PAGE)
+        .order_by(Post.slug)
+    ).scalars().all()
+    for page in pages:
+        when = to_local(page.updated_at or page.created_at)
+        page_mod = f"<lastmod>{when.date().isoformat()}</lastmod>" if when else ""
+        # 独立页的访问路径由页面登记表决定；未登记的数据库页面不对外提供，也不进 sitemap
+        path = page_registry.path_for_slug(page.slug)
+        if path is None:
+            continue
+        urls.append(f"  <url><loc>{base}{path}</loc>{page_mod}</url>")
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -140,10 +157,18 @@ def robots() -> Response:
 
 @router.get("/.well-known/security.txt")
 def security_txt() -> Response:
+    contact = (
+        f"mailto:{settings.site_email}" if settings.site_email else f"{settings.site_url}/"
+    )
+    language = settings.site_language or "zh-CN"
+    languages = language if language.lower().startswith("en") else f"{language}, en"
+    expires = (datetime.now(timezone.utc) + timedelta(days=365)).strftime(
+        "%Y-%m-%dT00:00:00.000Z"
+    )
     body = (
-        f"Contact: mailto:{settings.site_email}\n"
-        "Expires: 2027-11-05T00:00:00.000Z\n"
-        "Preferred-Languages: zh-CN, en\n"
+        f"Contact: {contact}\n"
+        f"Expires: {expires}\n"
+        f"Preferred-Languages: {languages}\n"
         f"Canonical: {settings.site_url}/.well-known/security.txt\n"
     )
     return Response(body, media_type="text/plain; charset=utf-8", headers=_RSS_HEADERS)

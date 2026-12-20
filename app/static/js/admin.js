@@ -188,7 +188,7 @@
       const action = button.dataset.action;
 
       if (action === "delete") {
-        if (!confirm("删除这篇文章？操作不可撤销。")) return;
+        if (!confirm("删除这篇文章？此操作不可撤销。")) return;
         try {
           await Api.del("/api/admin/posts/" + id);
           toast("已删除");
@@ -268,7 +268,7 @@
       const id = card.dataset.id;
       const action = button.dataset.action;
 
-      if (!confirm("删除这条评论？")) return;
+      if (!confirm("删除这条评论？此操作不可撤销。")) return;
 
       try {
         await Api.del("/api/admin/comments/" + id);

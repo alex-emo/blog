@@ -82,3 +82,13 @@ class AccessLogMiddleware:
                 _clean(headers.get("cf-ray"), 60),
                 _clean(headers.get("cf-ipcountry"), 10),
             )
+            if status_code >= 500 or elapsed_ms >= 2000:
+                access_logger.warning(
+                    'SLOW/ERROR ip=%s method=%s path=%s status=%d ms=%.1f ua="%s"',
+                    client_ip(request),
+                    scope.get("method", "-"),
+                    _clean(full_path, 300),
+                    status_code,
+                    elapsed_ms,
+                    _clean(headers.get("user-agent"), 300),
+                )

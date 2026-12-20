@@ -36,6 +36,14 @@ class PostBase(BaseModel):
 class PostCreate(PostBase):
     tags: list[str] = Field(default_factory=list)
     slug: str | None = Field(default=None, max_length=200)
+    kind: str = "post"
+
+    @field_validator("kind")
+    @classmethod
+    def _check_kind(cls, value: str) -> str:
+        if value not in {"post", "page"}:
+            raise ValueError("kind 只能是 post 或 page")
+        return value
 
     @field_validator("status")
     @classmethod
@@ -217,8 +225,8 @@ class SettingField(BaseModel):
     kind: str
     group: str
     help: str = ""
-    minimum: int | None = None
-    maximum: int | None = None
+    minimum: float | None = None
+    maximum: float | None = None
     value: Any = ""
 
 

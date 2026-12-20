@@ -23,7 +23,9 @@ os.environ.setdefault("SITE_URL", "http://testserver")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import devices  # noqa: E402
 from app.captcha import captcha_store  # noqa: E402
+from app.database import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
 from app.ratelimit import rate_limiter  # noqa: E402
 
@@ -40,6 +42,17 @@ def reset_rate_limiter():
     """每个测试都从干净的限流状态开始，避免 10 次登录限制串扰。"""
     rate_limiter.clear()
     yield
+
+
+@pytest.fixture(autouse=True)
+def trusted_device(client):
+    """默认让测试客户端处于已绑定设备状态；设备白名单本身的测试用独立 TestClient。"""
+    rate_limiter.clear()
+    with SessionLocal() as db:
+        device, code = devices.create_device(db, "pytest")
+    response = client.post("/admin/device", data={"code": code}, follow_redirects=False)
+    assert response.status_code == 303, response.text
+    yield device.id
 
 
 @pytest.fixture(autouse=True)

@@ -181,3 +181,11 @@ def test_public_pages_and_404(client, published_post):
     redirect = fresh.get("/admin", follow_redirects=False)
     assert redirect.status_code == 303
     assert "/admin/login" in redirect.headers["location"]
+
+
+def test_display_math_with_blank_lines():
+    from app import markdown_render
+
+    html = markdown_render.render("前文\n$$\n\nn=p_{1}^{a_{1}}\n\n$$\n后文")
+    assert '<div class="arithmatex">' in html
+    assert "<p>$$</p>" not in html

@@ -7,6 +7,7 @@
   var root = document.documentElement;
   var media = window.matchMedia("(prefers-color-scheme: dark)");
   var button = document.getElementById("theme-toggle");
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
 
   function readMode() {
     var mode = root.dataset.themeMode;
@@ -16,6 +17,9 @@
   function apply(mode) {
     root.dataset.themeMode = mode;
     root.dataset.theme = mode === "auto" ? (media.matches ? "dark" : "light") : mode;
+    if (themeMeta && themeMeta.dataset.light && themeMeta.dataset.dark) {
+      themeMeta.content = root.dataset.theme === "dark" ? themeMeta.dataset.dark : themeMeta.dataset.light;
+    }
     if (button) {
       var next = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
       button.setAttribute("aria-label", "切换主题（当前：" + LABEL[mode] + "，点击切换为" + LABEL[next] + "）");

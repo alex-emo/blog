@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import io
+import os
 import sys
 from pathlib import Path
 
@@ -13,11 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from app import devices  # noqa: E402
 from app.captcha import captcha_store  # noqa: E402
 from app.config import settings  # noqa: E402
+from app.database import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
-
-import os
 
 USERNAME = os.getenv("SMOKE_ADMIN_USER", "admin")
 PASSWORD = os.getenv("SMOKE_ADMIN_PASSWORD", "test-password")
@@ -38,6 +39,12 @@ def check(name: str, condition: bool, detail: str = "") -> None:
 
 def main() -> int:
     client = TestClient(app)
+
+    print("[0] 设备白名单绑定")
+    with SessionLocal() as db:
+        device, code = devices.create_device(db, "smoke-test")
+    enroll = client.post("/admin/device", data={"code": code}, follow_redirects=False)
+    check("设备码绑定", enroll.status_code == 303, enroll.text[:200])
 
     print("[1] 健康检查")
     health = client.get("/api/health")
@@ -154,6 +161,9 @@ def main() -> int:
     print("[7] 清理")
     deleted = client.delete(f"/api/admin/posts/{post_id}", headers=headers)
     check("删除文章", deleted.status_code == 200, deleted.text)
+
+    with SessionLocal() as db:
+        devices.remove_device(db, device.id)
 
     print()
     if failures:

@@ -45,6 +45,11 @@ def reset_db(purge_admin: bool) -> dict[str, int]:
             db.rollback()
 
         if purge_admin:
+            try:
+                result = db.execute(delete(models.AdminDevice))
+                stats["admin_devices"] = result.rowcount or 0
+            except Exception:  # noqa: BLE001
+                db.rollback()
             result = db.execute(delete(models.AdminUser))
             stats["admin_users"] = result.rowcount or 0
         else:

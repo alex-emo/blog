@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block body_class %}links-page{% endblock %}
+{% block title %}友链 · {{ settings.site_name }}{% endblock %}
+{% block description %}这里是一些长期更新、内容友善的个人博客。{% endblock %}
+{% block canonical %}{{ settings.site_url }}/links{% endblock %}
+
+{% block content %}
+<article class="links">
+  <h1 class="page-heading">友链</h1>
+
+  {% if rules_url %}
+  <p class="links-rules">
+    <a href="{{ rules_url }}">规则与流程 <span aria-hidden="true">→</span></a>
+  </p>
+  {% endif %}
+
+  {% if links %}
+  <ul class="link-grid">
+    {% for link in links %}
+    <li>
+      <a class="link-card" href="{{ link.url }}" target="_blank" rel="noopener">
+        <span class="link-avatar">
+          <span class="link-avatar-fallback" aria-hidden="true">{{ link.name[0] }}</span>
+          {% if link.avatar %}
+          <img src="{{ link.avatar }}" alt="" width="56" height="56" loading="lazy" decoding="async"
+               referrerpolicy="no-referrer" onerror="this.remove()">
+          {% endif %}
+        </span>
+        <span class="link-body">
+          <span class="link-name">{{ link.name }}</span>
+          <span class="link-desc">{{ link.description }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state"><p>还没有友链，期待第一个朋友。</p></div>
+  {% endif %}
+</article>
+{% endblock %}

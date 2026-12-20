@@ -2,23 +2,17 @@
 <aside class="sidebar">
   <details class="profile-card" id="profile-card" open>
     <summary class="profile-toggle">
-      <picture>
-        <source type="image/webp" srcset="{{ asset_url('/static/img/avatar-96.webp') }}">
-        <img src="{{ asset_url(settings.site_avatar) }}" alt="" width="36" height="36" loading="lazy">
-      </picture>
+      <img src="{{ asset_url(settings.site_avatar) }}" alt="" width="36" height="36" loading="lazy">
       <span class="pt-name">{{ settings.site_name }}</span>
       <svg class="pt-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
 
-    <div class="profile-body">
+    <div class="profile-body h-card">
       <div class="profile-top">
-        <picture>
-          <source type="image/webp" srcset="{{ asset_url('/static/img/avatar-96.webp') }} 1x, {{ asset_url('/static/img/avatar-192.webp') }} 2x">
-          <img class="avatar" src="{{ asset_url(settings.site_avatar) }}" alt="" width="96" height="96" loading="lazy">
-        </picture>
+        <img class="avatar u-photo" src="{{ asset_url(settings.site_avatar) }}" alt="" width="96" height="96" loading="lazy">
         <div class="profile-identity">
-          <a class="profile-name" href="/">{{ settings.site_name }}</a>
-          <p class="profile-signature">{{ settings.site_signature }}</p>
+          <a class="profile-name p-name u-url" href="/">{{ settings.site_name }}</a>
+          <p class="profile-signature p-note">{{ settings.site_signature }}</p>
         </div>
       </div>
 
@@ -73,16 +67,3 @@
     </div>
   </details>
 </aside>
-
-<script>
-  /* 窄屏默认收起；宽窄切换时自动展开/收起 */
-  (function () {
-    var card = document.getElementById("profile-card");
-    if (!card) return;
-    var mq = window.matchMedia("(max-width: 900px)");
-    if (mq.matches) card.open = false;
-    mq.addEventListener("change", function (event) {
-      card.open = !event.matches;
-    });
-  })();
-</script>

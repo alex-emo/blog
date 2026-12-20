@@ -1,29 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ settings.site_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    /* 主题三态：首屏渲染前定好 data-theme，避免闪白/闪黑 */
-    (function () {
-      try {
-        var mode = localStorage.getItem("theme-mode") || "auto";
-        var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = mode === "auto" ? (dark ? "dark" : "light") : mode;
-        document.documentElement.dataset.themeMode = mode;
-      } catch (e) {
-        document.documentElement.dataset.theme = "light";
-        document.documentElement.dataset.themeMode = "auto";
-      }
-    })();
-  </script>
+  <script src="{{ asset_url('/static/js/theme-init.js') }}"></script>
   <title>{% block title %}{{ settings.site_name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ settings.site_description }}{% endblock %}">
   {% block robots %}<meta name="robots" content="index, follow">{% endblock %}
   <link rel="canonical" href="{% block canonical %}{{ settings.site_url }}{{ request.url.path }}{% endblock %}">
   <meta name="author" content="{{ settings.site_author }}">
-  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{{ palette.light_page }}" data-light="{{ palette.light_page }}" data-dark="{{ palette.dark_page }}">
 
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="{{ settings.site_name }}">
@@ -34,9 +20,10 @@
   <meta property="og:image" content="{{ settings.site_url }}/static/img/og-default.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ settings.site_description }}">
   {% endblock %}
 
-  <meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
+  <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
   <meta name="twitter:title" content="{% block twitter_title %}{{ settings.site_name }}{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}{{ settings.site_description }}{% endblock %}">
   {% block twitter_image %}<meta name="twitter:image" content="{{ settings.site_url }}/static/img/og-default.jpg">{% endblock %}
@@ -46,22 +33,15 @@
   <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_url('/static/img/apple-touch-icon.png') }}">
   <link rel="manifest" href="{{ asset_url('/static/site.webmanifest') }}">
   <link rel="alternate" type="application/rss+xml" title="{{ settings.site_name }}" href="/rss.xml">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/palette.css') }}">
   <link rel="stylesheet" href="{{ asset_url('/static/css/style.css') }}">
   <link rel="stylesheet" href="{{ asset_url('/static/css/pygments.css') }}">
-  {% if settings.accent_color %}
-  <style>
-    :root { --accent: {{ settings.accent_color }}; --accent-strong: color-mix(in srgb, {{ settings.accent_color }} 72%, #000); }
-    html[data-theme="dark"] { --accent: color-mix(in srgb, {{ settings.accent_color }} 65%, #fff); }
-  </style>
-  {% endif %}
   {% if has_math %}
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
-      options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
-    };
-  </script>
-  <script defer src="{{ asset_url('/static/vendor/mathjax/tex-mml-svg.js') }}"></script>
+  <link rel="stylesheet" href="{{ asset_url('/static/vendor/katex/katex.min.css') }}">
+  <script defer src="{{ asset_url('/static/vendor/katex/katex.min.js') }}"></script>
+  <script defer src="{{ asset_url('/static/vendor/katex/auto-render.min.js') }}"></script>
+  <script defer src="{{ asset_url('/static/js/math-init.js') }}"></script>
   {% endif %}
   <script type="application/ld+json">
   {
@@ -70,7 +50,7 @@
     "name": {{ settings.site_name|tojson }},
     "url": {{ (settings.site_url ~ '/')|tojson }},
     "description": {{ settings.site_description|tojson }},
-    "inLanguage": "zh-CN",
+    "inLanguage": {{ settings.site_language|tojson }},
     "potentialAction": {
       "@type": "SearchAction",
       "target": {{ (settings.site_url ~ '/search?q={query}')|tojson }},
@@ -89,10 +69,14 @@
       <img class="brand-avatar" src="{{ asset_url(settings.site_avatar) }}" alt="" width="28" height="28">
       <span>{{ settings.site_name }}</span>
     </a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="/" {% if url_path == '/' %}aria-current="page"{% endif %}>文章</a>
-      <a href="/tags" {% if url_path.startswith('/tags') or url_path.startswith('/tag/') %}aria-current="page"{% endif %}>标签</a>
-      <a href="/rss.xml">RSS</a>
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="打开菜单" aria-controls="site-nav" aria-expanded="false">
+      <svg class="icon-bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
+      {% for item in nav_items %}
+      <a href="{{ item.path }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
     </nav>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换主题（当前：跟随系统）" title="切换主题：跟随系统">
       <svg class="icon icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/><path d="M12 8.2a3.8 3.8 0 0 0 0 7.6z" fill="currentColor"/></svg>
@@ -113,7 +97,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>© {{ settings.site_author }}</p>
+    <p>© {{ settings.site_author }} <span class="footer-sep">·</span> 文章 <a href="{{ settings.article_license_url }}" rel="license">{{ settings.article_license_name }}</a> <span class="footer-sep">·</span> 代码 <a href="{{ settings.code_license_url }}">{{ settings.code_license_name }}</a></p>
     <p class="footer-links">
       <a href="/rss.xml">RSS</a>
       <a href="/sitemap.xml">Sitemap</a>
@@ -122,6 +106,8 @@
   </div>
 </footer>
 <script src="{{ asset_url('/static/js/theme.js') }}" defer></script>
+<script src="{{ asset_url('/static/js/nav.js') }}" defer></script>
+<script src="{{ asset_url('/static/js/profile.js') }}" defer></script>
 {% if pride_window %}
 <script src="{{ asset_url('/static/js/petals.js') }}" defer></script>
 {% endif %}

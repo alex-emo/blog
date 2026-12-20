@@ -1,0 +1,69 @@
+/* ============================================================
+   全站可调设计变量（非颜色）
+   ------------------------------------------------------------
+   颜色统一在 palette.css；这里集中放不随主题色变化、但可以按喜好
+   统一调整的圆角 / 字体 / 版面宽度 / 透明度 / 动效 / 层级 / 焦点等。
+   带占位符的值由后台「设置 → 样式」控制，保存后自动重写本文件；
+   其余为固定设计常量，改样式请直接编辑 app/tokens_template.css。
+   前台 style.css 与后台 admin.css 共用这里的变量。
+   ============================================================ */
+:root {
+  /* -------- 圆角 -------- */
+  --radius-xs: {{radius_xs}}px;
+  --radius-sm: {{radius_sm}}px;
+  --radius: {{radius}}px;
+  --radius-lg: {{radius_lg}}px;
+  --radius-pill: 999px;
+
+  /* -------- 字体 -------- */
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "Blog Serif", "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* -------- 字号与行高 -------- */
+  --text-base: {{text_base}}px;
+  --line-height-base: {{line_height_base}};
+  --line-height-heading: 1.35;
+  --line-height-prose: {{line_height_prose}};
+  --admin-text-base: 15px;
+  --admin-line-height: 1.6;
+  --title-page: clamp(1.9rem, 1.55rem + 1.1vw, 2.35rem);
+  --title-page-mobile: 1.5rem;
+  --title-post: clamp(1.9rem, 4vw, 2.55rem);
+  --title-post-mobile: 1.7rem;
+  --title-about: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
+
+  /* -------- 版面宽度 -------- */
+  --wrap: {{wrap_width}}px;
+  --wrap-post: {{wrap_post}}px;
+  --header-h: {{header_h}}px;
+  --sidebar-width: {{sidebar_width}}px;
+  --content-width: {{content_width}}px;
+  --links-width: {{links_width}}px;
+  --about-portrait-width: {{about_portrait_width}}px;
+  --admin-sidebar-width: 220px;
+
+  /* -------- 透明度 -------- */
+  --opacity-disabled: {{opacity_disabled}};
+  --opacity-weak: {{opacity_weak}};
+  --opacity-pending: {{opacity_pending}};
+  --opacity-pager-disabled: {{opacity_pager_disabled}};
+  --opacity-canvas: {{opacity_canvas}};
+
+  /* -------- 动效 -------- */
+  --duration-fast: .15s;
+  --duration-base: .2s;
+  --ease-standard: ease;
+
+  /* -------- 层级 -------- */
+  --z-canvas: 3;
+  --z-header: 30;
+  --z-menu: 40;
+  --z-toast: 50;
+  --z-skip: 100;
+
+  /* -------- 焦点 / 模糊 -------- */
+  --focus-ring-width: {{focus_ring_width}}px;
+  --focus-ring-offset: {{focus_ring_offset}}px;
+  --header-blur: {{header_blur}}px;
+}

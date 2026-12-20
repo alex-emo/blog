@@ -16,11 +16,24 @@
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
+  /* 颜色全部来自 palette.css 的 --c-petal-* 变量；取不到时回退到浅色默认值。
+   * 每对为 [底部色, 顶部色]。
+   */
+  function flagColor(name, fallback) {
+    try {
+      const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      if (value) return value;
+    } catch (e) {
+      /* 变量不可用时用默认色 */
+    }
+    return fallback;
+  }
+
   const COLORS = [
-    ["#8fb6ff", "#d6e4ff"],
-    ["#f7a6c4", "#ffd6e6"],
-    ["#6f9eef", "#bcd3ff"],
-    ["#f28ab2", "#ffc9de"],
+    [flagColor("--c-petal-blue", "#8fb6ff"), flagColor("--c-petal-white", "#d6e4ff")],
+    [flagColor("--c-petal-pink", "#f7a6c4"), flagColor("--c-petal-white-2", "#ffd6e6")],
+    [flagColor("--c-petal-blue-dim", "#6f9eef"), flagColor("--c-petal-white-dim", "#bcd3ff")],
+    [flagColor("--c-petal-pink-dim", "#f28ab2"), flagColor("--c-petal-white-dim-2", "#ffc9de")],
   ];
   const COUNT = 34;
 

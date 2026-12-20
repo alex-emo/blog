@@ -1,0 +1,55 @@
+<section class="add-me" id="add-me">
+  <h2>把我加入</h2>
+  <p class="add-me-hint">申请友链时，可以直接复制下面的信息。</p>
+
+  <dl class="add-me-list">
+    <div class="add-me-row">
+      <dt>站点名称</dt>
+      <dd>{{ settings.site_name }}</dd>
+    </div>
+
+    <div class="add-me-row">
+      <dt>站点地址</dt>
+      <dd>
+        <code id="add-me-url">{{ settings.site_url }}/</code>
+        <button type="button" class="copy-btn" data-copy="add-me-url">复制</button>
+      </dd>
+    </div>
+
+    <div class="add-me-row">
+      <dt>一句话</dt>
+      <dd>
+        <span id="add-me-desc">{{ settings.site_signature or settings.site_description }}</span>
+        <button type="button" class="copy-btn" data-copy="add-me-desc">复制</button>
+      </dd>
+    </div>
+
+    <div class="add-me-row">
+      <dt>头像地址</dt>
+      <dd>
+        <code id="add-me-avatar">{{ settings.site_url }}/icon</code>
+        <button type="button" class="copy-btn" data-copy="add-me-avatar">复制</button>
+      </dd>
+    </div>
+
+    <div class="add-me-row">
+      <dt>头像文件</dt>
+      <dd class="add-me-avatars">
+        <figure>
+          <img src="{{ asset_url('/static/img/baka.png') }}" alt="站点头像，无跨性别旗" width="72" height="72" loading="lazy">
+          <figcaption>
+            无旗版
+            <a href="{{ asset_url('/static/img/baka.png') }}" download="baka.png">下载 PNG</a>
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="{{ asset_url('/static/img/baka-trans.png') }}" alt="站点头像，带跨性别旗" width="72" height="72" loading="lazy">
+          <figcaption>
+            带跨性别旗
+            <a href="{{ asset_url('/static/img/baka-trans.png') }}" download="baka-trans.png">下载 PNG</a>
+          </figcaption>
+        </figure>
+      </dd>
+    </div>
+  </dl>
+</section>

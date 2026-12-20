@@ -2,21 +2,25 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app import schemas
+from app import schemas, views
 from app.config import settings
 from app.database import get_db
-from app.models import Post, PostStatus
+from app.models import Post, PostKind, PostStatus
 from app.services import posts as post_service
+from app.services import stats as stats_service
 
 router = APIRouter(prefix="/api", tags=["posts"])
 
 
 def _published_or_404(db: Session, slug: str) -> Post:
     post = post_service.get_post_by_slug(db, slug)
-    if post is None or post.status != PostStatus.PUBLISHED:
+    if (
+        post is None
+        or post.kind != PostKind.POST
+        or post.status != PostStatus.PUBLISHED
+    ):
         raise HTTPException(status_code=404, detail="文章不存在")
     return post
 
@@ -43,10 +47,10 @@ def list_posts(
 def get_post(slug: str, db: Session = Depends(get_db)):
     post = _published_or_404(db, slug)
 
-    # 阅读量 +1：用 UPDATE 而不是 ORM 属性赋值，避免并发下丢失更新
-    db.execute(update(Post).where(Post.id == post.id).values(views=Post.views + 1))
-    db.commit()
-    db.refresh(post)
+    # 阅读量先记内存，由后台定时批量写回，避免每次读都抢 SQLite 写锁
+    views.record(post.id)
+    if settings.views_flush_seconds == 0:
+        views.flush()
 
     prev_post, next_post = post_service.neighbors(db, post)
     detail = post_service.serialize_list_item(db, post)
@@ -64,8 +68,6 @@ def list_tags(db: Session = Depends(get_db)):
 
 @router.get("/stats")
 def public_stats(db: Session = Depends(get_db)):
-    """给前台显示"共 N 篇文章"。"""
-    total = db.execute(
-        select(func.count(Post.id)).where(Post.status == PostStatus.PUBLISHED)
-    ).scalar_one()
-    return {"posts": total}
+    """给前台显示"共 N 篇文章 / M 个标签"。"""
+    counts = stats_service.public_counts(db)
+    return {"posts": counts["posts"], "tags": counts["tags"]}
