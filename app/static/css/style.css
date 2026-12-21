@@ -262,11 +262,22 @@ html[data-theme-mode="dark"] .theme-toggle .icon-dark { display: block; }
 .post { max-width: var(--content-width); }
 .post-body { min-width: 0; }
 
-/* MathJax：块级公式留出呼吸空间 */
-.post-body mjx-container[display="true"] { margin: 1.5em 0; font-size: 1.12em; }
-.post-body mjx-container { max-width: 100%; }
-/* 超宽公式等比缩到正文宽度，避免横向滚动条 */
-.post-body mjx-container svg { max-width: 100%; height: auto; }
+/* KaTeX：块级公式过宽时在公式内部横向滚动，不撑开整页 */
+.prose .katex-display {
+  max-width: 100%;
+  margin: 1.5em 0;
+  padding: .3rem 0 .55rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  text-align: left;
+}
+.prose .katex-display > .katex {
+  display: inline-block;
+  min-width: 100%;
+  text-align: center;
+}
 
 .toc-box {
   margin: 0 0 2rem; padding: .9rem 1rem; background: var(--bg-elevated);
